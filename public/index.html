@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATS Resume Converter & Analyzer</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-file-alt"></i> ATS Resume Converter</h1>
+                <p>Transform your resume into an ATS-friendly format and get your ATS score</p>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Upload Section -->
+            <section class="upload-section">
+                <div class="upload-card">
+                    <div class="upload-header">
+                        <h2><i class="fas fa-upload"></i> Upload Your Resume</h2>
+                        <p>Supported formats: PDF, DOC, DOCX, TXT (Max size: 5MB)</p>
+                    </div>
+                    
+                    <form id="resumeForm" enctype="multipart/form-data">
+                        <div class="file-input-wrapper">
+                            <input type="file" id="resumeFile" name="resume" accept=".pdf,.doc,.docx,.txt" required>
+                            <label for="resumeFile" class="file-input-label">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span class="file-text">Choose file or drag & drop</span>
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="analyze-btn" disabled>
+                            <i class="fas fa-chart-line"></i>
+                            Analyze Resume
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Loading Section -->
+            <section class="loading-section" id="loadingSection" style="display: none;">
+                <div class="loading-card">
+                    <div class="loading-spinner"></div>
+                    <p>Analyzing your resume...</p>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <!-- ATS Score Card -->
+                <div class="result-card score-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-tachometer-alt"></i> ATS Score</h3>
+                    </div>
+                    <div class="score-display">
+                        <div class="score-circle">
+                            <div class="score-value" id="atsScore">0</div>
+                            <div class="score-label">/ 100</div>
+                        </div>
+                        <div class="score-status" id="scoreStatus">
+                            <span class="status-text">Getting score...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Keywords Found -->
+                <div class="result-card keywords-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-tags"></i> Keywords Analysis</h3>
+                    </div>
+                    <div class="keywords-content" id="keywordsContent">
+                        <!-- Keywords will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Feedback -->
+                <div class="result-card feedback-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-lightbulb"></i> Improvement Suggestions</h3>
+                    </div>
+                    <div class="feedback-content" id="feedbackContent">
+                        <!-- Feedback will be populated here -->
+                    </div>
+                </div>
+
+                <!-- ATS Recommendations -->
+                <div class="result-card recommendations-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clipboard-list"></i> ATS-Friendly Resume Guide</h3>
+                        <button class="download-btn" id="downloadBtn">
+                            <i class="fas fa-download"></i> Download Guide
+                        </button>
+                    </div>
+                    <div class="recommendations-content" id="recommendationsContent">
+                        <!-- Recommendations will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Resume Preview -->
+                <div class="result-card preview-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-eye"></i> Resume Preview</h3>
+                    </div>
+                    <div class="preview-content" id="previewContent">
+                        <!-- Preview will be populated here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2024 ATS Resume Converter. Built with Node.js</p>
+        </footer>
+    </div>
+
+    <!-- Success Toast -->
+    <div class="toast success-toast" id="successToast">
+        <i class="fas fa-check-circle"></i>
+        <span>Resume analyzed successfully!</span>
+    </div>
+
+    <!-- Error Toast -->
+    <div class="toast error-toast" id="errorToast">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="errorMessage">Something went wrong!</span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
