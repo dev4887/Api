@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ office_info.name }} - AI Receptionist</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+        }
+        .message {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+        }
+        .user-message {
+            background-color: #3B82F6;
+            color: white;
+            margin-left: 2rem;
+            text-align: right;
+        }
+        .ai-message {
+            background-color: #E5E7EB;
+            color: #1F2937;
+            margin-right: 2rem;
+        }
+        .typing {
+            display: none;
+            align-items: center;
+            margin-right: 2rem;
+            padding: 0.75rem;
+            background-color: #F3F4F6;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .typing-dot {
+            height: 8px;
+            width: 8px;
+            border-radius: 50%;
+            background-color: #6B7280;
+            margin: 0 2px;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-blue-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold">{{ office_info.name }}</h1>
+                    <p class="text-blue-200">AI-Powered Dental Receptionist</p>
+                </div>
+                <div class="text-right">
+                    <p class="flex items-center"><i class="fas fa-phone mr-2"></i>{{ office_info.phone }}</p>
+                    <p class="flex items-center"><i class="fas fa-map-marker-alt mr-2"></i>{{ office_info.address }}</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-4 py-8">
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Chat Interface -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-robot text-blue-600 text-2xl mr-3"></i>
+                    <h2 class="text-2xl font-bold text-gray-800">Chat with Our AI Receptionist</h2>
+                </div>
+                
+                <div id="chatContainer" class="chat-container border border-gray-200 rounded-lg p-4 mb-4">
+                    <div class="message ai-message">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-robot text-blue-600 mr-2"></i>
+                            <strong>AI Receptionist</strong>
+                        </div>
+                        <p>Hello! Welcome to {{ office_info.name }}. I'm here to help you schedule appointments, answer questions about our services, or provide information about our office. How can I assist you today?</p>
+                    </div>
+                </div>
+
+                <div class="typing" id="typingIndicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <span class="ml-2 text-gray-600">AI is typing...</span>
+                </div>
+
+                <div class="flex gap-2">
+                    <input 
+                        type="text" 
+                        id="messageInput" 
+                        placeholder="Type your message here..."
+                        class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        onkeypress="handleKeyPress(event)"
+                    >
+                    <button 
+                        onclick="sendMessage()" 
+                        class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition duration-200"
+                    >
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+
+                <div class="mt-4 text-sm text-gray-600">
+                    <p><strong>Quick Actions:</strong></p>
+                    <div class="flex flex-wrap gap-2 mt-2">
+                        <button onclick="quickMessage('I need to schedule an appointment')" class="bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded-full text-sm">Schedule Appointment</button>
+                        <button onclick="quickMessage('What are your office hours?')" class="bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded-full text-sm">Office Hours</button>
+                        <button onclick="quickMessage('What services do you offer?')" class="bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded-full text-sm">Services</button>
+                        <button onclick="quickMessage('I have a dental emergency')" class="bg-red-200 hover:bg-red-300 px-3 py-1 rounded-full text-sm">Emergency</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Office Information -->
+            <div class="space-y-6">
+                <!-- Office Hours -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-clock text-blue-600 mr-3"></i>Office Hours
+                    </h3>
+                    <p class="text-gray-600">{{ office_info.hours }}</p>
+                </div>
+
+                <!-- Services -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-tooth text-blue-600 mr-3"></i>Our Services
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>General Checkup</div>
+                        <div class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Cleaning</div>
+                        <div class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Filling</div>
+                        <div class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Root Canal</div>
+                        <div class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Extraction</div>
+                        <div class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Whitening</div>
+                        <div class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Emergency Care</div>
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-phone text-blue-600 mr-3"></i>Contact Us
+                    </h3>
+                    <div class="space-y-2">
+                        <p class="flex items-center text-gray-600">
+                            <i class="fas fa-phone w-5 mr-3"></i>{{ office_info.phone }}
+                        </p>
+                        <p class="flex items-center text-gray-600">
+                            <i class="fas fa-map-marker-alt w-5 mr-3"></i>{{ office_info.address }}
+                        </p>
+                        <p class="text-sm text-gray-500 mt-4">
+                            You can also text us at {{ office_info.phone }} for quick questions or appointment requests!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Today's Appointments -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-calendar-day text-blue-600 mr-3"></i>Today's Schedule
+                    </h3>
+                    <div id="todayAppointments">
+                        <p class="text-gray-500">Loading appointments...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chatContainer = document.getElementById('chatContainer');
+        let messageInput = document.getElementById('messageInput');
+        let typingIndicator = document.getElementById('typingIndicator');
+
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function addMessage(message, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
+            
+            const header = document.createElement('div');
+            header.className = 'flex items-center mb-2';
+            header.innerHTML = isUser 
+                ? '<strong class="ml-auto">You</strong><i class="fas fa-user text-blue-600 ml-2"></i>'
+                : '<i class="fas fa-robot text-blue-600 mr-2"></i><strong>AI Receptionist</strong>';
+            
+            const content = document.createElement('p');
+            content.textContent = message;
+            
+            messageDiv.appendChild(header);
+            messageDiv.appendChild(content);
+            chatContainer.appendChild(messageDiv);
+            
+            scrollToBottom();
+        }
+
+        function showTyping() {
+            typingIndicator.style.display = 'flex';
+            scrollToBottom();
+        }
+
+        function hideTyping() {
+            typingIndicator.style.display = 'none';
+        }
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, true);
+            messageInput.value = '';
+
+            // Show typing indicator
+            showTyping();
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                
+                // Hide typing and add AI response
+                hideTyping();
+                addMessage(data.response);
+                
+            } catch (error) {
+                hideTyping();
+                addMessage('I apologize, but I\'m experiencing technical difficulties. Please call our office directly for assistance.');
+            }
+        }
+
+        function quickMessage(message) {
+            messageInput.value = message;
+            sendMessage();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Load today's appointments
+        async function loadTodayAppointments() {
+            try {
+                const response = await fetch('/api/appointments');
+                const appointments = await response.json();
+                
+                const container = document.getElementById('todayAppointments');
+                
+                if (appointments.length === 0) {
+                    container.innerHTML = '<p class="text-gray-500">No appointments scheduled for today.</p>';
+                } else {
+                    container.innerHTML = appointments.map(apt => `
+                        <div class="flex justify-between items-center py-2 border-b border-gray-100 last:border-b-0">
+                            <div>
+                                <p class="font-semibold">${apt.patient_name}</p>
+                                <p class="text-sm text-gray-600">${apt.type}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-semibold">${apt.time}</p>
+                                <p class="text-sm text-gray-600 capitalize">${apt.status}</p>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                document.getElementById('todayAppointments').innerHTML = 
+                    '<p class="text-red-500">Error loading appointments.</p>';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTodayAppointments();
+            messageInput.focus();
+        });
+    </script>
+</body>
+</html>
